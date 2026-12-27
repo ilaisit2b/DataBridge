@@ -34,3 +34,23 @@ class RegressionTests(unittest.TestCase):
     def test_failed_retry(self):
         self.assertEqual(self.run_job("J", "a", ["A,-1"]).status, "FAILED")
         self.assertEqual(self.run_job("J", "a", ["A,0"]).status, "SUCCESS")
+
+    def test_whole_file_retry(self):
+        self.run_job("J", "a", ["A,10", "B,20x", "C,30"])
+        result = self.run_job("J", "a", ["A,10", "B,20", "C,30"])
+        self.assertEqual(self.app.analytics.summary("a"), {"count": 3, "total": 60})
+        self.assertEqual((result.status, result.imported), ("SUCCESS", 1))
+
+    def test_conflict(self):
+        self.run_job("J1", "a", ["A,10"])
+        result = self.run_job("J2", "a", ["A,11"])
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.errors, ((1, "value conflict"),))
+        self.assertEqual(self.app.analytics.summary("a")["total"], 10)
+
+    def test_same_id_other_source(self):
+        self.run_job("J1", "a", [" A ,10"])
+        self.run_job("J2", "b", ["A,12"])
+        self.run_job("J3", "a", ["A,10"])
+        self.assertEqual(self.app.analytics.summary("a")["count"], 1)
+        self.assertEqual(self.app.analytics.summary("b")["total"], 12)
