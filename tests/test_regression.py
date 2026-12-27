@@ -54,3 +54,20 @@ class RegressionTests(unittest.TestCase):
         self.run_job("J3", "a", ["A,10"])
         self.assertEqual(self.app.analytics.summary("a")["count"], 1)
         self.assertEqual(self.app.analytics.summary("b")["total"], 12)
+
+    def test_duplicate_count(self):
+        result = self.run_job("J", "a", ["A,0", "A,0", "A,1"])
+        self.assertEqual((result.status, result.imported, result.duplicates), ("PARTIAL", 1, 1))
+        self.assertEqual(result.errors, ((3, "value conflict"),))
+
+    def test_duplicate_only_and_skip(self):
+        self.run_job("J1", "a", ["A,10"])
+        result = self.run_job("J2", "a", ["A,10"])
+        self.assertEqual((result.status, result.imported, result.duplicates), ("SUCCESS", 0, 1))
+        skipped = self.run_job("J2", "a", ["A,10"])
+        self.assertEqual((skipped.status, skipped.duplicates), ("SKIPPED", 0))
+
+    def test_duplicate_and_error(self):
+        self.run_job("J1", "a", ["A,10"])
+        result = self.run_job("J2", "a", ["A,10", "B,-1"])
+        self.assertEqual((result.status, result.duplicates), ("PARTIAL", 1))

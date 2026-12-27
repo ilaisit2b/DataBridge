@@ -1,0 +1,51 @@
+$ python -B -X utf8 -m databridge.app
+ImportResult(status='SUCCESS', imported=2, errors=())
+{'count': 2, 'total': 30}
+exit = 0
+$ python -B -X utf8 -m unittest discover -s tests -v
+test_all_invalid (test_regression.RegressionTests.test_all_invalid) ... ok
+test_conflict (test_regression.RegressionTests.test_conflict) ... ok
+test_corrected_retry (test_regression.RegressionTests.test_corrected_retry) ... ok
+test_duplicate_and_error (test_regression.RegressionTests.test_duplicate_and_error) ... ERROR
+test_duplicate_count (test_regression.RegressionTests.test_duplicate_count) ... ERROR
+test_duplicate_only_and_skip (test_regression.RegressionTests.test_duplicate_only_and_skip) ... ERROR
+test_failed_retry (test_regression.RegressionTests.test_failed_retry) ... ok
+test_same_id_other_source (test_regression.RegressionTests.test_same_id_other_source) ... ok
+test_shift (test_regression.RegressionTests.test_shift) ... ok
+test_whole_file_retry (test_regression.RegressionTests.test_whole_file_retry) ... ok
+test_import (test_smoke.ImportTests.test_import) ... ok
+test_repeat (test_smoke.ImportTests.test_repeat) ... ok
+test_separate_sources (test_smoke.ImportTests.test_separate_sources) ... ok
+
+======================================================================
+ERROR: test_duplicate_and_error (test_regression.RegressionTests.test_duplicate_and_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 73, in test_duplicate_and_error
+    self.assertEqual((result.status, result.duplicates), ("PARTIAL", 1))
+                                     ^^^^^^^^^^^^^^^^^
+AttributeError: 'ImportResult' object has no attribute 'duplicates'
+
+======================================================================
+ERROR: test_duplicate_count (test_regression.RegressionTests.test_duplicate_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 60, in test_duplicate_count
+    self.assertEqual((result.status, result.imported, result.duplicates), ("PARTIAL", 1, 1))
+                                                      ^^^^^^^^^^^^^^^^^
+AttributeError: 'ImportResult' object has no attribute 'duplicates'
+
+======================================================================
+ERROR: test_duplicate_only_and_skip (test_regression.RegressionTests.test_duplicate_only_and_skip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 66, in test_duplicate_only_and_skip
+    self.assertEqual((result.status, result.imported, result.duplicates), ("SUCCESS", 0, 1))
+                                                      ^^^^^^^^^^^^^^^^^
+AttributeError: 'ImportResult' object has no attribute 'duplicates'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.005s
+
+FAILED (errors=3)
+exit = 1
