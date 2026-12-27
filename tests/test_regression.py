@@ -1,0 +1,26 @@
+from pathlib import Path
+import unittest
+
+from databridge.app import Application
+
+
+class RegressionTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Application()
+        self.run_job = self.app.runner.run
+
+    def test_shift(self):
+        lines = Path("data/shift.csv").read_text().splitlines()
+        result = self.run_job("J17", "station-a", lines)
+        rows = [(r.external_id, r.value) for r in self.app.store.all()]
+        self.assertEqual(rows, [("A", 10), ("C", 30)])
+        self.assertEqual(self.app.analytics.summary("station-a"), {"count": 2, "total": 40})
+        self.assertEqual((result.status, result.imported), ("PARTIAL", 2))
+        self.assertEqual(result.errors, ((2, "invalid integer"),))
+
+    def test_all_invalid(self):
+        result = self.run_job("J", "a", ["A,-1", " ,1", "B", "C,2,3"])
+        self.assertEqual(result.status, "FAILED")
+        self.assertEqual(result.errors, ((1, "negative value"), (2, "empty id"),
+                                         (3, "expected two fields"), (4, "expected two fields")))
+        self.assertEqual(self.app.store.all(), [])

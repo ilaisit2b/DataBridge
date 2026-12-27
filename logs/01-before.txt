@@ -1,0 +1,42 @@
+$ python -B -X utf8 -m databridge.app
+ImportResult(status='SUCCESS', imported=2)
+{'count': 2, 'total': 30}
+exit = 0
+$ python -B -X utf8 -m unittest discover -s tests -v
+test_all_invalid (test_regression.RegressionTests.test_all_invalid) ... FAIL
+test_shift (test_regression.RegressionTests.test_shift) ... FAIL
+test_import (test_smoke.ImportTests.test_import) ... ok
+test_repeat (test_smoke.ImportTests.test_repeat) ... ok
+test_separate_sources (test_smoke.ImportTests.test_separate_sources) ... ok
+
+======================================================================
+FAIL: test_all_invalid (test_regression.RegressionTests.test_all_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 23, in test_all_invalid
+    self.assertEqual(result.status, "FAILED")
+AssertionError: 'SUCCESS' != 'FAILED'
+- SUCCESS
++ FAILED
+
+
+======================================================================
+FAIL: test_shift (test_regression.RegressionTests.test_shift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 18, in test_shift
+    self.assertEqual((result.status, result.imported), ("PARTIAL", 2))
+AssertionError: Tuples differ: ('SUCCESS', 2) != ('PARTIAL', 2)
+
+First differing element 0:
+'SUCCESS'
+'PARTIAL'
+
+- ('SUCCESS', 2)
++ ('PARTIAL', 2)
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=2)
+exit = 1
