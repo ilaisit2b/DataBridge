@@ -1,0 +1,40 @@
+$ python -B -X utf8 -m databridge.app
+ImportResult(status='SUCCESS', imported=2, errors=())
+{'count': 2, 'total': 30}
+exit = 0
+$ python -B -X utf8 -m unittest discover -s tests -v
+test_all_invalid (test_regression.RegressionTests.test_all_invalid) ... ok
+test_corrected_retry (test_regression.RegressionTests.test_corrected_retry) ... FAIL
+test_failed_retry (test_regression.RegressionTests.test_failed_retry) ... FAIL
+test_shift (test_regression.RegressionTests.test_shift) ... ok
+test_import (test_smoke.ImportTests.test_import) ... ok
+test_repeat (test_smoke.ImportTests.test_repeat) ... ok
+test_separate_sources (test_smoke.ImportTests.test_separate_sources) ... ok
+
+======================================================================
+FAIL: test_corrected_retry (test_regression.RegressionTests.test_corrected_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 31, in test_corrected_retry
+    self.assertEqual(retry.status, "SUCCESS")
+AssertionError: 'SKIPPED' != 'SUCCESS'
+- SKIPPED
++ SUCCESS
+
+
+======================================================================
+FAIL: test_failed_retry (test_regression.RegressionTests.test_failed_retry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Admin\Documents\Codex\2026-12-27\x20\work\02_databridge_python\tests\test_regression.py", line 36, in test_failed_retry
+    self.assertEqual(self.run_job("J", "a", ["A,0"]).status, "SUCCESS")
+AssertionError: 'SKIPPED' != 'SUCCESS'
+- SKIPPED
++ SUCCESS
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+FAILED (failures=2)
+exit = 1
