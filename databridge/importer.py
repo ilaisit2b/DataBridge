@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from .records import ReadingConflict
+
 @dataclass(frozen=True)
 class ImportResult:
     status: str
@@ -20,9 +22,12 @@ class ImportService:
             except ValueError as exc:
                 errors.append((number, str(exc)))
                 continue
-            self.store.save(reading)
-            count += 1
+            try:
+                if self.store.save(reading):
+                    count += 1
+            except ReadingConflict as exc:
+                errors.append((number, str(exc)))
         status = "SUCCESS"
         if errors:
-            status = "PARTIAL" if count else "FAILED"
+            status = "PARTIAL" if number > len(errors) else "FAILED"
         return ImportResult(status, count, tuple(errors))
