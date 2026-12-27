@@ -7,6 +7,7 @@ class ImportResult:
     status: str
     imported: int
     errors: tuple[tuple[int, str], ...] = ()
+    duplicates: int = 0
 
 class ImportService:
     def __init__(self, decoder, store):
@@ -14,7 +15,7 @@ class ImportService:
         self.store = store
 
     def load(self, source, lines):
-        count = 0
+        count = duplicates = 0
         errors = []
         for number, line in enumerate(lines, 1):
             try:
@@ -25,9 +26,11 @@ class ImportService:
             try:
                 if self.store.save(reading):
                     count += 1
+                else:
+                    duplicates += 1
             except ReadingConflict as exc:
                 errors.append((number, str(exc)))
         status = "SUCCESS"
         if errors:
-            status = "PARTIAL" if number > len(errors) else "FAILED"
-        return ImportResult(status, count, tuple(errors))
+            status = "PARTIAL" if count + duplicates else "FAILED"
+        return ImportResult(status, count, tuple(errors), duplicates)
