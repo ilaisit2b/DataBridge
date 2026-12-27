@@ -4,11 +4,11 @@ class JobRegistry:
     def __init__(self):
         self._jobs = set()
 
-    def register(self, job_id):
-        if job_id in self._jobs:
-            return False
+    def completed(self, job_id):
+        return job_id in self._jobs
+
+    def complete(self, job_id):
         self._jobs.add(job_id)
-        return True
 
 class JobRunner:
     def __init__(self, registry, importer):
@@ -16,6 +16,9 @@ class JobRunner:
         self.importer = importer
 
     def run(self, job_id, source, lines):
-        if not self.registry.register(job_id):
+        if self.registry.completed(job_id):
             return ImportResult("SKIPPED", 0)
-        return self.importer.load(source, lines)
+        result = self.importer.load(source, lines)
+        if result.status == "SUCCESS":
+            self.registry.complete(job_id)
+        return result

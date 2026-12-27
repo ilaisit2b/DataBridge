@@ -1,0 +1,18 @@
+$ python -B -X utf8 -m databridge.app
+ImportResult(status='SUCCESS', imported=2, errors=())
+{'count': 2, 'total': 30}
+exit = 0
+$ python -B -X utf8 -m unittest discover -s tests -v
+test_all_invalid (test_regression.RegressionTests.test_all_invalid) ... ok
+test_corrected_retry (test_regression.RegressionTests.test_corrected_retry) ... ok
+test_failed_retry (test_regression.RegressionTests.test_failed_retry) ... ok
+test_shift (test_regression.RegressionTests.test_shift) ... ok
+test_import (test_smoke.ImportTests.test_import) ... ok
+test_repeat (test_smoke.ImportTests.test_repeat) ... ok
+test_separate_sources (test_smoke.ImportTests.test_separate_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
+exit = 0
